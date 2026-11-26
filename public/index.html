@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whitelist Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#159bff;--navy:#071b3d;--line:#29466f;--muted:#9db0cc}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font-family:Prompt,sans-serif;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px;
+ background:url(bg.jpg) center/cover fixed,radial-gradient(circle at 50% 30%,#0a4a9c,#020f2b 75%)}
+.logo{width:116px;height:116px;border-radius:50%;border:4px solid #fff;background:var(--navy);display:grid;place-items:center;overflow:hidden;font:800 52px Prompt}
+.logo img{width:100%;height:100%;object-fit:cover}
+.sub{color:var(--blue);font-weight:800;letter-spacing:2px;font-size:13px;margin-top:10px}
+h1{font-size:44px;font-weight:800;text-shadow:0 4px 0 #0b5fb5}
+.steps{display:flex;width:100%;max-width:520px;background:#041433;border:2px solid var(--line);border-radius:40px;padding:3px;margin:12px 0 20px}
+.steps span{flex:1;text-align:center;padding:8px;border-radius:30px;font-size:13px;font-weight:600;color:var(--muted)}
+.steps span.on{background:var(--blue);color:#fff}
+.card{width:100%;max-width:524px;background:#081d42ee;border:3px solid #fff;outline:2px solid var(--blue);outline-offset:-6px;border-radius:28px;padding:30px 24px 24px}
+.tag{color:var(--blue);font-weight:800;font-size:13px;letter-spacing:1px}
+h2{margin:4px 0 14px}
+p{color:var(--muted);font-size:14px;margin-bottom:14px}
+.box{border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px;background:#04153599;display:flex;gap:14px;align-items:center}
+.box p{margin:0}
+.box img{width:110px;border-radius:10px;background:#fff}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;background:var(--blue);color:#fff;border:3px solid #fff;border-radius:40px;padding:14px;font:800 18px Prompt;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:wait}
+.small{display:inline-block;width:auto;padding:6px 16px;font-size:14px;border:0;margin-top:8px}
+input{width:100%;padding:14px;border-radius:14px;border:2px solid var(--line);background:#041433;color:#fff;font:16px Prompt;margin-bottom:14px}
+.error{color:#ff8a7a}
+.id{background:linear-gradient(135deg,#159bff,#0a3f91);border-radius:18px;padding:20px;display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.id img{width:90px;height:90px;border-radius:50%;border:3px solid #fff}
+.id div{min-width:0;overflow-wrap:anywhere}
+.id small{display:block;opacity:.8}
+</style>
+</head>
+<body>
+<div class="logo"><img src="logo.png" alt="" onerror="this.replaceWith('W')"></div>
+<div class="sub">WHITELIST REGISTRATION</div>
+<h1>MY SERVER</h1>
+<nav class="steps"><span class="on">1 DISCORD</span><span>2 PROFILE</span><span>3 ID CARD</span></nav>
+
+<main class="card">
+  <section id="s1">
+    <div class="tag">STEP 01 · LOGIN</div>
+    <h2>สวัสดี! ยินดีต้อนรับ</h2>
+    <p>เข้าสู่ระบบด้วย Discord เพื่อลงทะเบียน Whitelist</p>
+    <p id="loginError" class="error" role="alert"></p>
+    <div class="box"><p>⚠️ ต้องเป็นสมาชิกในดิสคอร์ดของเราก่อน</p></div>
+    <div class="box">
+      <img src="qr.png" alt="QR เชิญเข้า Discord" onerror="this.remove()">
+      <div><b>ยังไม่ได้เข้าดิส?</b><br>
+        <!-- แก้ลิงก์เชิญของคุณตรงนี้ -->
+        <a class="btn small" href="https://discord.gg/YOUR_INVITE" target="_blank" rel="noopener">กดเพื่อเข้าร่วม DISCORD</a></div>
+    </div>
+    <a class="btn" href="/login">LOGIN WITH DISCORD</a>
+  </section>
+
+  <section id="s2" hidden>
+    <div class="tag">STEP 02 · PROFILE</div>
+    <h2>กรอกชื่อของคุณ</h2>
+    <p>เข้าสู่ระบบเป็น <b id="who"></b> — ชื่อเล่นในเซิร์ฟเวอร์จะเปลี่ยนตามนี้</p>
+    <form id="form">
+      <input id="name" minlength="2" maxlength="32" required placeholder="เช่น Somchai Jaidee" aria-label="ชื่อ">
+      <p id="formError" class="error" role="alert"></p>
+      <button class="btn">ยืนยันและเปลี่ยนชื่อ</button>
+    </form>
+  </section>
+
+  <section id="s3" hidden>
+    <div class="tag">STEP 03 · ID CARD</div>
+    <h2>ลงทะเบียนสำเร็จ 🎉</h2>
+    <div class="id">
+      <img id="avatar" alt="">
+      <div><small>ชื่อ</small><b id="cardName"></b><small>Discord</small><span id="cardUser"></span><small>ID</small><span id="cardId"></span></div>
+    </div>
+    <button class="btn" id="edit">แก้ไขชื่อ</button>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let me;
+function show(n) {
+  [1, 2, 3].forEach(i => $('s' + i).hidden = i !== n);
+  document.querySelectorAll('.steps span').forEach((el, i) => el.classList.toggle('on', i === n - 1));
+}
+const errors = {
+  login: 'เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง',
+  notmember: 'คุณยังไม่ได้เข้าเซิร์ฟเวอร์ Discord ของเรา',
+  bot: 'ระบบบอทมีปัญหา กรุณาแจ้งแอดมิน',
+};
+$('loginError').textContent = errors[new URLSearchParams(location.search).get('error')] || '';
+
+fetch('/api/me').then(async r => {
+  if (!r.ok) return;
+  me = await r.json();
+  $('who').textContent = me.username;
+  $('name').value = me.nick || '';
+  show(2);
+});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const button = e.target.querySelector('button');
+  button.disabled = true;
+  $('formError').textContent = '';
+  try {
+    const r = await fetch('/api/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: $('name').value }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error);
+    $('cardName').textContent = data.nick;
+    $('cardUser').textContent = me.username;
+    $('cardId').textContent = me.id;
+    if (me.avatar) $('avatar').src = me.avatar; else $('avatar').hidden = true;
+    show(3);
+  } catch (err) {
+    $('formError').textContent = err.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+$('edit').addEventListener('click', () => show(2));
+</script>
+</body>
+</html>
